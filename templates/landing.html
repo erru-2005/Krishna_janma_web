@@ -34,12 +34,89 @@
             display: flex;
             align-items: center;
             justify-content: center;
+            overflow: hidden;
         }
         
         .landing-video {
-            width: 100%;
-            height: 100%;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            min-width: 100%;
+            min-height: 100%;
+            width: auto;
+            height: auto;
+            transform: translate(-50%, -50%);
             object-fit: cover;
+        }
+        
+        /* Responsive video sizing for different screen sizes */
+        @media (max-width: 768px) {
+            .landing-video {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+            }
+        }
+        
+        @media (min-width: 769px) and (max-width: 1024px) {
+            .landing-video {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+            }
+        }
+        
+        @media (min-width: 1025px) {
+            .landing-video {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+            }
+        }
+        
+        /* Portrait orientation optimization */
+        @media (orientation: portrait) {
+            .landing-video {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+            }
+        }
+        
+        /* Landscape orientation optimization */
+        @media (orientation: landscape) {
+            .landing-video {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+            }
+        }
+        
+        /* Additional responsive improvements */
+        @media (max-width: 480px) {
+            .skip-button {
+                top: 15px;
+                right: 15px;
+                padding: 8px 16px;
+                font-size: 0.9rem;
+            }
+        }
+        
+        @media (max-height: 600px) {
+            .skip-button {
+                top: 10px;
+                right: 10px;
+                padding: 6px 12px;
+                font-size: 0.8rem;
+            }
+        }
+        
+        /* High DPI displays */
+        @media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+            .landing-video {
+                image-rendering: -webkit-optimize-contrast;
+                image-rendering: crisp-edges;
+            }
         }
         
         .video-overlay {
@@ -88,7 +165,7 @@
     <div class="landing-container">
         <div class="video-container">
             <video class="landing-video" autoplay muted playsinline id="landingVideo">
-                <source src="{{ url_for('static', filename='images/Blue Photo India Krishna Janmashtami Mobile Video.mp4') }}" type="video/mp4">
+                <source src="{{ url_for('static', filename='images/StartUI.mp4') }}" type="video/mp4">
                 Your browser does not support the video tag.
             </video>
             

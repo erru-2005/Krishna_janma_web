@@ -1,132 +1,157 @@
 // Main JavaScript file for Krishna Janmashtami Website
 
-// Hero Background Animation
-function initHeroBackgroundAnimation() {
-    const backgrounds = document.querySelectorAll('.hero-background');
-    let currentIndex = 0;
-    
-    if (backgrounds.length === 0) return;
-    
-    function changeBackground() {
-        // Remove active class from current background
-        backgrounds[currentIndex].classList.remove('active');
-        
-        // Move to next background
-        currentIndex = (currentIndex + 1) % backgrounds.length;
-        
-        // Add active class to new background
-        backgrounds[currentIndex].classList.add('active');
+// Loading Screen Management
+function initLoadingScreen() {
+    const loading = document.getElementById('loading');
+    if (loading) {
+        window.addEventListener('load', function() {
+            setTimeout(function() {
+                loading.classList.add('hidden');
+            }, 1000);
+        });
     }
-    
-    // Change background every 5 seconds
-    setInterval(changeBackground, 5000);
 }
 
-// Responsive functionality and enhancements
-document.addEventListener('DOMContentLoaded', function() {
-    // Initialize hero background animation
-    initHeroBackgroundAnimation();
+// Navbar Scroll Effect and Progress Bar
+function initNavbarScroll() {
+    const navbar = document.getElementById('navbar');
+    const progressBar = document.getElementById('progressBar');
     
-    // Responsive navigation handling
-    const navbar = document.querySelector('.navbar');
-    const navbarToggler = document.querySelector('.navbar-toggler');
-    const navbarCollapse = document.querySelector('.navbar-collapse');
-    
-    // Close mobile menu when clicking on a link
-    const navLinks = document.querySelectorAll('.navbar-nav .nav-link');
-    navLinks.forEach(link => {
-        link.addEventListener('click', () => {
-            if (window.innerWidth < 992) {
-                navbarCollapse.classList.remove('show');
-            }
-        });
-    });
-    
-    // Handle navbar background on scroll
-    window.addEventListener('scroll', () => {
+    if (navbar) {
+        window.addEventListener('scroll', function() {
             if (window.scrollY > 50) {
                 navbar.classList.add('scrolled');
             } else {
                 navbar.classList.remove('scrolled');
             }
+            
+            // Update progress bar
+            if (progressBar) {
+                const scrollTop = window.pageYOffset;
+                const docHeight = document.body.offsetHeight - window.innerHeight;
+                const scrollPercent = (scrollTop / docHeight) * 100;
+                progressBar.style.width = scrollPercent + '%';
+            }
         });
-    
-    // Responsive image loading
-    const images = document.querySelectorAll('img');
-    images.forEach(img => {
-        img.addEventListener('load', () => {
-            img.classList.add('loaded');
-        });
-        
-        // Add loading animation
-        if (!img.complete) {
-            img.classList.add('loading');
-        }
-    });
-    
-    // Responsive table handling
-    const tables = document.querySelectorAll('table');
-    tables.forEach(table => {
-        if (table.offsetWidth > window.innerWidth) {
-            table.parentElement.classList.add('table-responsive');
-        }
-    });
-    
-    // Responsive form handling
-    const forms = document.querySelectorAll('form');
-    forms.forEach(form => {
-        const inputs = form.querySelectorAll('input, textarea, select');
-        inputs.forEach(input => {
-            // Prevent zoom on iOS
-            if (input.type !== 'file') {
-                input.style.fontSize = '16px';
+    }
+}
+
+// Smooth Scrolling for Navigation Links
+function initSmoothScrolling() {
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function (e) {
+            e.preventDefault();
+            const target = document.querySelector(this.getAttribute('href'));
+            if (target) {
+                target.scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'start'
+                });
             }
         });
     });
+}
 
-    // Responsive button handling
-    const buttons = document.querySelectorAll('.btn');
-    buttons.forEach(button => {
-        // Add touch feedback for mobile
-        button.addEventListener('touchstart', () => {
-            button.style.transform = 'scale(0.95)';
+// Fade In Animation
+function initFadeInAnimation() {
+    const observerOptions = {
+        threshold: 0.1,
+        rootMargin: '0px 0px -50px 0px'
+    };
+
+    const observer = new IntersectionObserver(function(entries) {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('visible');
+            }
         });
-        
-        button.addEventListener('touchend', () => {
-            button.style.transform = '';
+    }, observerOptions);
+
+    document.querySelectorAll('.fade-in').forEach(el => {
+        observer.observe(el);
+    });
+}
+
+// Active Navigation Link
+function initActiveNavigation() {
+    const sections = document.querySelectorAll('.page-section');
+    const navLinks = document.querySelectorAll('.nav-link');
+    
+    window.addEventListener('scroll', function() {
+        let current = '';
+        sections.forEach(section => {
+            const sectionTop = section.offsetTop;
+            const sectionHeight = section.clientHeight;
+            if (window.scrollY >= (sectionTop - 200)) {
+                current = section.getAttribute('id');
+            }
+        });
+
+        navLinks.forEach(link => {
+            link.classList.remove('active');
+            if (link.getAttribute('href') === '#' + current) {
+                link.classList.add('active');
+            }
         });
     });
+}
+
+// Responsive Navigation
+function initResponsiveNavigation() {
+    const navbarToggler = document.querySelector('.navbar-toggler');
+    const navbarCollapse = document.querySelector('.navbar-collapse');
+    const navLinks = document.querySelectorAll('.navbar-nav .nav-link');
     
-    // Responsive card handling
-    const cards = document.querySelectorAll('.card');
-    cards.forEach(card => {
-        // Add hover effect only on devices that support hover
-        if (window.matchMedia('(hover: hover)').matches) {
-            card.classList.add('hover-enabled');
-        }
+    // Close mobile menu when clicking on a link
+    navLinks.forEach(link => {
+        link.addEventListener('click', () => {
+            if (window.innerWidth < 992 && navbarCollapse) {
+                navbarCollapse.classList.remove('show');
+            }
+        });
     });
-    
-    // Responsive hero section
-    const heroSection = document.querySelector('.hero-section');
-    if (heroSection) {
-        // Adjust hero height based on viewport
-        function adjustHeroHeight() {
-            const vh = window.innerHeight;
-            const navbarHeight = navbar.offsetHeight;
-            const minHeight = Math.max(40, (vh - navbarHeight) * 0.6);
-            heroSection.style.minHeight = `${minHeight}px`;
-        }
-        
-        adjustHeroHeight();
-        window.addEventListener('resize', adjustHeroHeight);
+}
+
+// Parallax Effect for Background
+function initParallaxEffect() {
+    const bgKrishna = document.querySelector('.bg-krishna');
+    if (bgKrishna) {
+        window.addEventListener('scroll', function() {
+            const scrolled = window.pageYOffset;
+            const rate = scrolled * -0.5;
+            bgKrishna.style.transform = `translateY(${rate}px)`;
+        });
     }
-    
+}
+
+// Responsive Design Adjustments
+function initResponsiveDesign() {
     // Responsive text sizing
     function adjustTextSizes() {
         const vw = window.innerWidth;
-        const headings = document.querySelectorAll('h1, h2, h3, h4, h5, h6');
+        const headings = document.querySelectorAll('.hero-title, .hero-subtitle');
         
-        
+        headings.forEach(heading => {
+            if (vw < 576) {
+                if (heading.classList.contains('hero-title')) {
+                    heading.style.fontSize = '2rem';
+                } else if (heading.classList.contains('hero-subtitle')) {
+                    heading.style.fontSize = '1rem';
+                }
+            } else if (vw < 768) {
+                if (heading.classList.contains('hero-title')) {
+                    heading.style.fontSize = '2.5rem';
+                } else if (heading.classList.contains('hero-subtitle')) {
+                    heading.style.fontSize = '1.2rem';
+                }
+            } else {
+                if (heading.classList.contains('hero-title')) {
+                    heading.style.fontSize = '3.5rem';
+                } else if (heading.classList.contains('hero-subtitle')) {
+                    heading.style.fontSize = '1.5rem';
+                }
+            }
+        });
     }
     
     // Debounce function for performance
@@ -142,68 +167,15 @@ document.addEventListener('DOMContentLoaded', function() {
         };
     }
     
-    // Apply responsive adjustments
     const debouncedAdjustTextSizes = debounce(adjustTextSizes, 250);
     window.addEventListener('resize', debouncedAdjustTextSizes);
     
     // Initial call
     adjustTextSizes();
-    
-    // Responsive modal handling
-    const modals = document.querySelectorAll('.modal');
-    modals.forEach(modal => {
-        modal.addEventListener('show.bs.modal', () => {
-            // Ensure modal is properly sized on mobile
-            if (window.innerWidth < 576) {
-                modal.querySelector('.modal-dialog').style.margin = '1rem';
-            }
-        });
-    });
-    
-    // Responsive carousel handling
-    const carousels = document.querySelectorAll('.carousel');
-    carousels.forEach(carousel => {
-        // Adjust carousel height based on screen size
-        function adjustCarouselHeight() {
-            const items = carousel.querySelectorAll('.carousel-item');
-            items.forEach(item => {
-                const img = item.querySelector('img');
-                if (img) {
-                    const vw = window.innerWidth;
-                    let height = 300; // Default height
-                    
-                    if (vw >= 992) height = 500;
-                    else if (vw >= 768) height = 400;
-                    else if (vw >= 576) height = 350;
-                    else height = 250;
-                    
-                    img.style.height = `${height}px`;
-                }
-            });
-        }
-        
-        adjustCarouselHeight();
-        window.addEventListener('resize', debounce(adjustCarouselHeight, 250));
-    });
-    
-    // Responsive grid adjustments
-    function adjustGridLayout() {
-        const vw = window.innerWidth;
-        const gridItems = document.querySelectorAll('.col-lg-3, .col-md-6, .col-sm-12');
-        
-        gridItems.forEach(item => {
-            if (vw < 576) {
-                item.style.marginBottom = '1rem';
-            } else {
-                item.style.marginBottom = '';
-            }
-        });
-    }
-    
-    adjustGridLayout();
-    window.addEventListener('resize', debounce(adjustGridLayout, 250));
-    
-    // Touch gesture support for mobile
+}
+
+// Touch Gesture Support
+function initTouchGestures() {
     let touchStartX = 0;
     let touchEndX = 0;
     
@@ -221,38 +193,47 @@ document.addEventListener('DOMContentLoaded', function() {
         const diff = touchStartX - touchEndX;
         
         if (Math.abs(diff) > swipeThreshold) {
-            // Handle swipe gestures if needed
-            if (diff > 0) {
-                // Swipe left
-                console.log('Swipe left detected');
-            } else {
-                // Swipe right
-                console.log('Swipe right detected');
+            const sections = document.querySelectorAll('.page-section');
+            const currentSection = getCurrentSection();
+            
+            if (diff > 0 && currentSection < sections.length - 1) {
+                // Swipe left - go to next section
+                sections[currentSection + 1].scrollIntoView({ behavior: 'smooth' });
+            } else if (diff < 0 && currentSection > 0) {
+                // Swipe right - go to previous section
+                sections[currentSection - 1].scrollIntoView({ behavior: 'smooth' });
             }
         }
     }
     
-    // Performance optimization for mobile
-    if ('serviceWorker' in navigator) {
-        // Register service worker for better mobile performance
-        navigator.serviceWorker.register('/sw.js')
-            .then(registration => {
-                console.log('ServiceWorker registration successful');
-            })
-            .catch(err => {
-                console.log('ServiceWorker registration failed');
-            });
+    function getCurrentSection() {
+        const sections = document.querySelectorAll('.page-section');
+        let current = 0;
+        
+        sections.forEach((section, index) => {
+            const rect = section.getBoundingClientRect();
+            if (rect.top <= 100 && rect.bottom >= 100) {
+                current = index;
+            }
+        });
+        
+        return current;
     }
-    
+}
+
+// Performance Optimization
+function initPerformanceOptimization() {
     // Lazy loading for images
     if ('IntersectionObserver' in window) {
         const imageObserver = new IntersectionObserver((entries, observer) => {
             entries.forEach(entry => {
                 if (entry.isIntersecting) {
                     const img = entry.target;
-                    img.src = img.dataset.src;
-                    img.classList.remove('lazy');
-                    imageObserver.unobserve(img);
+                    if (img.dataset.src) {
+                        img.src = img.dataset.src;
+                        img.classList.remove('lazy');
+                        imageObserver.unobserve(img);
+                    }
                 }
             });
         });
@@ -262,62 +243,74 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
     
-    // Responsive font loading
+    // Font loading optimization
     if ('fonts' in document) {
         document.fonts.ready.then(() => {
             document.body.classList.add('fonts-loaded');
         });
     }
+}
+
+// Initialize all functionality
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('Krishna Janmashtami Website - Initializing...');
     
-    // Add responsive classes to body
-    function updateResponsiveClasses() {
-        const vw = window.innerWidth;
-        const body = document.body;
-        
-        // Remove existing responsive classes
-        body.classList.remove('mobile', 'tablet', 'desktop', 'large-desktop');
-        
-        // Add appropriate class
-        if (vw < 576) {
-            body.classList.add('mobile');
-        } else if (vw < 992) {
-            body.classList.add('tablet');
-        } else if (vw < 1200) {
-            body.classList.add('desktop');
-        } else {
-            body.classList.add('large-desktop');
-        }
-    }
+    // Initialize all modules
+    initLoadingScreen();
+    initNavbarScroll();
+    initSmoothScrolling();
+    initFadeInAnimation();
+    initActiveNavigation();
+    initResponsiveNavigation();
+    initParallaxEffect();
+    initResponsiveDesign();
+    initTouchGestures();
+    initPerformanceOptimization();
     
-    updateResponsiveClasses();
-    window.addEventListener('resize', debounce(updateResponsiveClasses, 250));
-    
-    // Console log for debugging
-    console.log('Krishna Janmashtami Website - Responsive functionality loaded');
-    console.log('Screen size:', window.innerWidth, 'x', window.innerHeight);
-    console.log('Device pixel ratio:', window.devicePixelRatio);
+    console.log('Krishna Janmashtami Website - All functionality loaded successfully');
 });
 
 // Export functions for use in other scripts
 window.KrishnaJanmashtami = {
-    adjustHeroHeight: function() {
-        const heroSection = document.querySelector('.hero-section');
-        if (heroSection) {
-            const vh = window.innerHeight;
-            const navbarHeight = document.querySelector('.navbar').offsetHeight;
-            const minHeight = Math.max(40, (vh - navbarHeight) * 0.6);
-            heroSection.style.minHeight = `${minHeight}px`;
+    scrollToSection: function(sectionId) {
+        const target = document.querySelector(sectionId);
+        if (target) {
+            target.scrollIntoView({
+                behavior: 'smooth',
+                block: 'start'
+            });
         }
     },
     
-    adjustTextSizes: function() {
-        const vw = window.innerWidth;
-        const headings = document.querySelectorAll('h1, h2, h3, h4, h5, h6');
+    getCurrentSection: function() {
+        const sections = document.querySelectorAll('.page-section');
+        let current = 0;
         
-        headings.forEach(heading => {
-            const baseSize = parseFloat(getComputedStyle(heading).fontSize);
-            const responsiveSize = Math.max(baseSize * 0.8, baseSize * (vw / 1200));
-            heading.style.fontSize = `${responsiveSize}px`;
+        sections.forEach((section, index) => {
+            const rect = section.getBoundingClientRect();
+            if (rect.top <= 100 && rect.bottom >= 100) {
+                current = index;
+            }
         });
+        
+        return current;
+    },
+    
+    goToNextSection: function() {
+        const sections = document.querySelectorAll('.page-section');
+        const current = this.getCurrentSection();
+        
+        if (current < sections.length - 1) {
+            sections[current + 1].scrollIntoView({ behavior: 'smooth' });
+        }
+    },
+    
+    goToPreviousSection: function() {
+        const sections = document.querySelectorAll('.page-section');
+        const current = this.getCurrentSection();
+        
+        if (current > 0) {
+            sections[current - 1].scrollIntoView({ behavior: 'smooth' });
+        }
     }
 };
